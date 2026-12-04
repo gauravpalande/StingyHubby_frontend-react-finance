@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useSupabaseClient, useUser } from '@supabase/auth-helpers-react';
+import { useSupabaseClient, useUser } from '../SupabaseAuthContext';
 import { buildImportedSubmissions, MAX_IMPORT_FILE_BYTES } from '../utils/csvImport';
 import './EditableFinancialHistory.css';
 

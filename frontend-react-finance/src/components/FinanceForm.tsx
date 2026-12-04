@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useSupabaseClient, useUser } from '@supabase/auth-helpers-react';
+import { useSupabaseClient, useUser } from '../SupabaseAuthContext';
 import { generateFinancialSuggestions } from '../utils/suggestions';
 import GoalSettingsForm from './GoalSettingsForm';
 import type { FinancialUpdateData, FormData } from '../types/formTypes';

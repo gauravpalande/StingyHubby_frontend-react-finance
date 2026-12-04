@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo } from "react";
 import banner from "../assets/stingy-hubby-banner.png";
-import { useSession, useSupabaseClient } from "@supabase/auth-helpers-react";
+import { useSession, useSupabaseClient } from "../SupabaseAuthContext";
 import { Auth } from "@supabase/auth-ui-react";
 import { ThemeSupa } from "@supabase/auth-ui-shared";
 import EmailAuthWithCaptcha from "../components/EmailAuthWithCaptcha";
