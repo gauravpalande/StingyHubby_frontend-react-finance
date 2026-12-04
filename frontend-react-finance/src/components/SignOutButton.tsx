@@ -1,6 +1,6 @@
 // src/components/SignOutButton.tsx
 import React from 'react';
-import { useSupabaseClient } from '@supabase/auth-helpers-react';
+import { useSupabaseClient } from '../SupabaseAuthContext';
 
 const SignOutButton: React.FC = () => {
   const supabase = useSupabaseClient();

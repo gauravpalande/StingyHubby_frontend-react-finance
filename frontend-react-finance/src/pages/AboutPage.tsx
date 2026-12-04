@@ -1,5 +1,5 @@
 import React from 'react';
-import { useSessionContext } from '@supabase/auth-helpers-react';
+import { useSessionContext } from '../SupabaseAuthContext';
 import { useNavigate } from 'react-router-dom';
 
 const cardStyle: React.CSSProperties = {
