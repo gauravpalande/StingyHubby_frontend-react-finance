@@ -1,6 +1,6 @@
 // src/components/AuthSection.tsx
 import React, { useEffect, useMemo } from "react";
-import { useSupabaseClient } from "@supabase/auth-helpers-react";
+import { useSupabaseClient } from "../SupabaseAuthContext";
 import { Auth } from "@supabase/auth-ui-react";
 import { ThemeSupa } from "@supabase/auth-ui-shared";
 import EmailAuthWithCaptcha from "./EmailAuthWithCaptcha";

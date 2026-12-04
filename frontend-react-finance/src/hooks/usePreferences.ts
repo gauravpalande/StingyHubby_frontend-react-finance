@@ -1,6 +1,6 @@
 // hooks/usePreferences.ts
 import { useEffect, useState } from 'react';
-import { useSupabaseClient, useUser } from '@supabase/auth-helpers-react';
+import { useSupabaseClient, useUser } from '../SupabaseAuthContext';
 
 type Preferences = {
   graph_type: string | null;

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useSupabaseClient, useUser } from '@supabase/auth-helpers-react';
+import { useSupabaseClient, useUser } from '../SupabaseAuthContext';
 import ExpenseBreakdownChart from '../components/ExpenseBreakdownChart';
 import {
   Bar,

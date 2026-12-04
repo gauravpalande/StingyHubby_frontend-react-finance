@@ -1,7 +1,7 @@
 // src/components/EmailAuthWithCaptcha.tsx
 import React, { useState, useRef } from "react";
 import HCaptcha from "@hcaptcha/react-hcaptcha";
-import { useSupabaseClient } from "@supabase/auth-helpers-react";
+import { useSupabaseClient } from "../SupabaseAuthContext";
 
 interface EmailAuthWithCaptchaProps {
   /** e.g. https://pennywize.vercel.app/auth/callback?next=/app/preferences */

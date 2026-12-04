@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useSupabaseClient, useUser } from '@supabase/auth-helpers-react';
+import { useSupabaseClient, useUser } from '../SupabaseAuthContext';
 
 const FeedbackForm: React.FC = () => {
   const supabase = useSupabaseClient();

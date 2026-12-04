@@ -10,7 +10,7 @@ import {
   FaCog,
   FaBug,
 } from 'react-icons/fa';
-import { useSession } from '@supabase/auth-helpers-react';
+import { useSession } from '../SupabaseAuthContext';
 
 interface SidebarLayoutProps {
   children?: ReactNode;

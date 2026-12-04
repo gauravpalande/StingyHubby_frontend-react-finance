@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useSupabaseClient, useUser } from '@supabase/auth-helpers-react';
+import { useSupabaseClient, useUser } from '../SupabaseAuthContext';
 
 const UserPreferences: React.FC = () => {
   const supabase = useSupabaseClient();

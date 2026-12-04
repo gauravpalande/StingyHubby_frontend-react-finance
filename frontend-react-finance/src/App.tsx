@@ -1,6 +1,6 @@
 import React from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from "react-router-dom";
-import { useSession } from "@supabase/auth-helpers-react";
+import { useSession } from "./SupabaseAuthContext";
 
 import SidebarLayout from "./components/SidebarLayout";
 import FinanceForm from "./components/FinanceForm";
