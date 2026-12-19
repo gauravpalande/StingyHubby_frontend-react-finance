@@ -5,12 +5,14 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   build: {
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        manualChunks: {
-          react: ['react', 'react-dom', 'react-router-dom'],
-          charts: ['recharts'],
-          supabase: ['@supabase/supabase-js'],
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|react-dom|react-router-dom)[\\/]/ },
+            { name: 'charts', test: /node_modules[\\/]recharts[\\/]/ },
+            { name: 'supabase', test: /node_modules[\\/]@supabase[\\/]supabase-js[\\/]/ },
+          ],
         },
       },
     },
