@@ -32,28 +32,41 @@ export const MAX_IMPORT_FILE_BYTES = 1_000_000;
 export const MAX_IMPORT_ROWS = 250;
 const MAX_FINANCIAL_AMOUNT = 1_000_000_000_000;
 
-function parseCsvLine(line: string) {
+function parseCsvLine(line: string, rowNumber: number) {
   const values: string[] = [];
   let current = '';
   let inQuotes = false;
+  let quoteClosed = false;
 
   for (let index = 0; index < line.length; index += 1) {
     const char = line[index];
-    const next = line[index + 1];
 
-    if (char === '"' && next === '"') {
-      current += '"';
-      index += 1;
-    } else if (char === '"') {
-      inQuotes = !inQuotes;
-    } else if (char === ',' && !inQuotes) {
+    if (inQuotes) {
+      if (char === '"' && line[index + 1] === '"') {
+        current += '"';
+        index += 1;
+      } else if (char === '"') {
+        inQuotes = false;
+        quoteClosed = true;
+      } else {
+        current += char;
+      }
+    } else if (char === ',') {
       values.push(current.trim());
       current = '';
+      quoteClosed = false;
+    } else if (quoteClosed) {
+      if (!/\s/.test(char)) throw new Error(`Row ${rowNumber}: Invalid CSV quoting.`);
+    } else if (char === '"') {
+      if (current.trim()) throw new Error(`Row ${rowNumber}: Invalid CSV quoting.`);
+      current = '';
+      inQuotes = true;
     } else {
       current += char;
     }
   }
 
+  if (inQuotes) throw new Error(`Row ${rowNumber}: Unclosed CSV quote.`);
   values.push(current.trim());
   return values;
 }
@@ -88,7 +101,9 @@ function parseImportDate(value: string, rowNumber: number) {
 }
 
 export function buildImportedSubmissions(csv: string, userId: string) {
-  const lines = csv.split(/\r?\n/).filter((line) => line.trim());
+  const lines = csv.split(/\r?\n/)
+    .map((line, index) => ({ line, rowNumber: index + 1 }))
+    .filter(({ line }) => line.trim());
   const headerLine = lines[0];
 
   if (!headerLine) {
@@ -99,9 +114,19 @@ export function buildImportedSubmissions(csv: string, userId: string) {
     throw new Error(`CSV files can contain at most ${MAX_IMPORT_ROWS} data rows.`);
   }
 
-  const fieldsByIndex = parseCsvLine(headerLine).map(
-    (header) => IMPORT_HEADER_TO_FIELD[normalizeCsvHeader(header)]
+  const fieldsByIndex = parseCsvLine(headerLine.line, headerLine.rowNumber).map(
+    (header) => {
+      const normalized = normalizeCsvHeader(header);
+      return Object.prototype.hasOwnProperty.call(IMPORT_HEADER_TO_FIELD, normalized)
+        ? IMPORT_HEADER_TO_FIELD[normalized]
+        : undefined;
+    }
   );
+
+  const recognizedFields = fieldsByIndex.filter((field) => field !== undefined);
+  if (new Set(recognizedFields).size !== recognizedFields.length) {
+    throw new Error('CSV contains duplicate required headers.');
+  }
 
   const missingHeaders = REQUIRED_IMPORT_HEADERS.filter(
     (header) => !fieldsByIndex.includes(IMPORT_HEADER_TO_FIELD[header])
@@ -111,9 +136,11 @@ export function buildImportedSubmissions(csv: string, userId: string) {
     throw new Error(`CSV is missing required headers: ${missingHeaders.join(', ')}.`);
   }
 
-  return lines.slice(1).map((line, index) => {
-    const rowNumber = index + 2;
-    const values = parseCsvLine(line);
+  return lines.slice(1).map(({ line, rowNumber }) => {
+    const values = parseCsvLine(line, rowNumber);
+    if (values.length !== fieldsByIndex.length) {
+      throw new Error(`Row ${rowNumber}: Expected ${fieldsByIndex.length} columns, received ${values.length}.`);
+    }
     const submission: ImportedSubmission = {
       user_id: userId,
       created_at: '',
