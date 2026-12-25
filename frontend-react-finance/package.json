@@ -42,7 +42,7 @@
     "@types/pdfkit": "^0.17.7",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vercel/node": "^5.2.2",
+    "@vercel/node": "^44.0.0",
     "@vitejs/plugin-react": "^6.4.0",
     "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
