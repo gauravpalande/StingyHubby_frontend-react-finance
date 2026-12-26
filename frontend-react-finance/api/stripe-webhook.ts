@@ -1,5 +1,5 @@
 // /api/stripe-webhook.ts
-import { VercelRequest, VercelResponse } from '@vercel/node';
+import type { VercelRequest, VercelResponse } from '@vercel/node';
 import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
 import type { Readable } from 'node:stream';
@@ -71,7 +71,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         if (userId && subId && custId) {
           const subscriptionResponse = await stripe.subscriptions.retrieve(subId);
           const subscription = subscriptionResponse as Stripe.Subscription;
-          await supabase.from('users').update({
+          const { error } = await supabase.from('users').update({
             stripe_subscription_id: subId,
             stripe_customer_id: custId,
             stripe_price_id: subscription.items.data[0]?.price.id ?? null,
@@ -79,6 +79,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             current_period_end: getCurrentPeriodEnd(subscription),
             paid_user: ['active', 'trialing', 'past_due'].includes(subscription.status), // keep bool in sync
           }).eq('id', userId);
+          if (error) throw new Error('Billing update failed');
         }
         break;
       }
@@ -88,16 +89,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         const custId = sub.customer as string;
 
         // Find Supabase user by customer id
-        const { data: rows } = await supabase.from('users').select('id').eq('stripe_customer_id', custId).limit(1);
+        const { data: rows, error: lookupError } = await supabase.from('users').select('id').eq('stripe_customer_id', custId).limit(1);
+        if (lookupError) throw new Error('Billing lookup failed');
         const userId = rows?.[0]?.id;
         if (userId) {
-          await supabase.from('users').update({
+          const { error } = await supabase.from('users').update({
             stripe_subscription_id: sub.id,
             stripe_price_id: sub.items.data[0]?.price.id ?? null,
             stripe_status: sub.status,
             current_period_end: getCurrentPeriodEnd(sub),
             paid_user: ['active', 'trialing', 'past_due'].includes(sub.status),
           }).eq('id', userId);
+          if (error) throw new Error('Billing update failed');
         }
         break;
       }
